@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Мои заявки - Корочки.есть{% endblock %}
+
+{% block content %}
+<h3>Мои заявки</h3>
+<a href="{% url 'create_application' %}" class="btn btn-success mb-3">+ Новая заявка</a>
+
+{% if applications %}
+<div class="list-group">
+    {% for app in applications %}
+    <div class="list-group-item">
+        <h5>{{ app.course }}</h5>
+        <p><strong>Дата начала:</strong> {{ app.start_date|date:"d.m.Y" }}</p>
+        <p><strong>Статус:</strong> 
+            <span class="badge bg-{% if app.status == 'new' %}warning
+                                  {% elif app.status == 'in_progress' %}info
+                                  {% else %}success{% endif %}">
+                {{ app.get_status_display }}
+            </span>
+        </p>
+        {% if app.can_review %}
+        <a href="{% url 'create_review' app.id %}" class="btn btn-sm btn-outline-primary">
+            Оставить отзыв
+        </a>
+        {% elif app.review %}
+        <p><strong>Ваш отзыв:</strong> {{ app.review.rating }}/5</p>
+        <small>{{ app.review.comment|truncatechars:50 }}</small>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p class="text-muted">У вас пока нет заявок</p>
+{% endif %}
+{% endblock %}

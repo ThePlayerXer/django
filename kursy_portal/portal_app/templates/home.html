@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="text-center">
+    <h1 class="mb-4">Добро пожаловать в "Корочки.есть"!</h1>
+    <p class="lead">Портал для записи на онлайн-курсы дополнительного профессионального образования.</p>
+    
+
+    <div class="slider mb-4" id="mainSlider">
+        <div class="slider-images">
+            <img src="static\images\image06.jpg" class="active" alt="Курс 1">
+            <img src="static\images\image07.jpg" alt="Курс 2">
+            <img src="static\images\image08.webp" alt="Курс 3">
+            <img src="static\images\image09.webp" alt="Курс 4">
+        </div>
+        <div class="slider-controls">
+            <button class="btn btn-sm btn-secondary" onclick="prevSlide()">‹</button>
+            <button class="btn btn-sm btn-secondary" onclick="nextSlide()">›</button>
+        </div>
+    </div>
+    
+    {% if not user.is_authenticated %}
+        <div class="d-grid gap-2">
+            <a href="{% url 'register' %}" class="btn btn-primary btn-lg">Регистрация</a>
+            <a href="{% url 'login' %}" class="btn btn-outline-primary btn-lg">Вход в систему</a>
+            <a href="{% url 'auto_login' %}" class="btn btn-secondary btn-lg">Быстрый вход (тест)</a>
+        </div>
+    {% else %}
+        <div class="alert alert-success">
+            <h5>Вы вошли как: {{ user.username }}</h5>
+            <p class="mb-0">Имя: {{ user.full_name }}</p>
+        </div>
+        
+        <div class="d-grid gap-2">
+            <a href="{% url 'applications_list' %}" class="btn btn-primary btn-lg">📋 Мои заявки</a>
+            <a href="{% url 'create_application' %}" class="btn btn-success btn-lg">➕ Новая заявка</a>
+            
+            {% if user.username == 'Admin' %}
+                <a href="/admin/" class="btn btn-warning btn-lg">⚙️ Панель администратора</a>
+            {% endif %}
+            
+            <a href="{% url 'logout' %}" class="btn btn-outline-danger btn-lg">🚪 Выйти</a>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.slider {
+    width: 100%;
+    height: 200px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 10px;
+    margin: 20px 0;
+}
+.slider-images {
+    position: relative;
+    height: 100%;
+}
+.slider img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    transition: opacity 1s;
+}
+.slider img.active {
+    opacity: 1;
+}
+.slider-controls {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+</style>
+
+<script>
+let currentSlide = 0;
+const slides = document.querySelectorAll('#mainSlider img');
+const totalSlides = slides.length;
+
+function showSlide(n) {
+    slides.forEach(slide => slide.classList.remove('active'));
+    currentSlide = (n + totalSlides) % totalSlides;
+    slides[currentSlide].classList.add('active');
+}
+
+function nextSlide() {
+    showSlide(currentSlide + 1);
+}
+
+function prevSlide() {
+    showSlide(currentSlide - 1);
+}
+
+
+setInterval(nextSlide, 3000);
+</script>
+{% endblock %}
